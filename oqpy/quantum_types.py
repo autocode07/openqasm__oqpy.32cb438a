@@ -36,18 +36,17 @@ __all__ = ["Qubit", "QubitArray", "defcal", "PhysicalQubits", "Cal"]
 class Qubit(Var):
     """OQpy variable representing a single qubit."""
 
-    def __init__(self, name: str, needs_declaration: bool = True):
-        super().__init__(name, needs_declaration=needs_declaration)
-        self.name = name
+    def __init__(self, name: str, needs_declaration: bool=True):
+        """TODO: Implement this function"""
+        super().__init__(name, needs_declaration)
 
     def to_ast(self, prog: Program) -> ast.Expression:
         """Converts the OQpy variable into an ast node."""
-        prog._add_var(self)
-        return ast.Identifier(self.name)
+        return ast.Identifier(name=self.name)
 
     def make_declaration_statement(self, program: Program) -> ast.Statement:
         """Make an ast statement that declares the OQpy variable."""
-        return ast.QubitDeclaration(ast.Identifier(self.name), size=None)
+        return ast.QubitDeclaration(ast.Identifier(name=self.name))
 
 
 class PhysicalQubits:
