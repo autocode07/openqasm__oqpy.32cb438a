@@ -130,9 +130,6 @@ class Program:
     @property
     def frame_vars(self) -> Iterator[FrameVar]:
         """Returns an Iterator of any declared/undeclared FrameVar used in the program."""
-        for v in {**self.declared_vars, **self.undeclared_vars}.values():
-            if isinstance(v, FrameVar):
-                yield v
 
     @property
     def waveform_vars(self) -> Iterator[WaveformVar]:
