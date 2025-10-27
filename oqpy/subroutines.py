@@ -158,9 +158,9 @@ def declare_extern(
                 raise TypeError(f"{name}() got multiple values for argument '{k}'.")
 
             if type(arg_types[k_idx]) == ast.DurationType:
-                new_args[k_idx] = make_duration(call_kwargs[k])
-            else:
                 new_args[k_idx] = call_kwargs[k]
+            else:
+                new_args[k_idx] = make_duration(call_kwargs[k])
 
         # Casting floats into durations for the non-keyword arguments
         for i, a in enumerate(call_args):
