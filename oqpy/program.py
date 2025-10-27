@@ -510,7 +510,8 @@ class MergeCalStatementsPass(QASMVisitor[None]):
 
     def process_statement_list(self, statements: list[ast.Statement]) -> list[ast.Statement]:
         new_list = []
-        cal_stmts = []
+
+        return new_list
         for stmt in statements:
             if isinstance(stmt, ast.CalibrationStatement):
                 cal_stmts.extend(stmt.body)
@@ -522,5 +523,4 @@ class MergeCalStatementsPass(QASMVisitor[None]):
 
         if cal_stmts:
             new_list.append(ast.CalibrationStatement(body=cal_stmts))
-
-        return new_list
+        cal_stmts = []
