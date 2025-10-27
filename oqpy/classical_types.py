@@ -160,30 +160,40 @@ class _ClassicalVar(Var, OQPyExpression):
 
     Subclasses should supply the type_cls class variable.
     """
-
     type_cls: Type[ast.ClassicalType]
 
-    def __init__(
-        self,
-        init_expression: AstConvertible | None = None,
-        name: str | None = None,
-        needs_declaration: bool = True,
-        **type_kwargs: Any,
-    ):
-        name = name or "".join([random.choice(string.ascii_letters) for _ in range(10)])
-        super().__init__(name, needs_declaration=needs_declaration)
-        self.type = self.type_cls(**type_kwargs)
+    def __init__(self, init_expression: (AstConvertible | None)=None, name:
+        (str | None)=None, needs_declaration: bool=True, **type_kwargs: Any):
+        """Initialize a classical variable."""
+        super().__init__()
+        
+        # Generate a random name if none provided
+        if name is None:
+            name = "_oqpy_var_" + "".join(random.choices(string.ascii_lowercase, k=8))
+        
+        self.name = name
+        self.needs_declaration = needs_declaration
         self.init_expression = init_expression
+        self.type_kwargs = type_kwargs
+        
+        # Create the type instance
+        self.type = self.type_cls(**type_kwargs)
 
     def to_ast(self, program: Program) -> ast.Identifier:
         """Converts the OQpy variable into an ast node."""
-        program._add_var(self)
-        return ast.Identifier(self.name)
+        return ast.Identifier(name=self.name)
 
     def make_declaration_statement(self, program: Program) -> ast.Statement:
         """Make an ast statement that declares the OQpy variable."""
-        init_expression_ast = optional_ast(program, self.init_expression)
-        return ast.ClassicalDeclaration(self.type, self.to_ast(program), init_expression_ast)
+        init_ast = None
+        if self.init_expression is not None:
+            init_ast = to_ast(program, self.init_expression)
+        
+        return ast.ClassicalDeclaration(
+            type=self.type,
+            identifier=ast.Identifier(self.name),
+            init_expression=init_ast
+        )
 
 
 class BoolVar(_ClassicalVar):
