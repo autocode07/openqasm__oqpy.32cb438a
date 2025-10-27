@@ -69,12 +69,7 @@ def subroutine(
 
     @functools.wraps(func)
     def wrapper(program: oqpy.Program, *args: AstConvertible) -> OQFunctionCall:
-        name = func.__name__
-        identifier = ast.Identifier(func.__name__)
-        argnames = list(inspect.signature(func).parameters.keys())
-        type_hints = get_type_hints(func)
-        inputs = {}  # used as inputs when calling the actual python function
-        arguments = []  # used in the ast definition of the subroutine
+        output = func(inner_prog, **inputs)
         for argname in argnames[1:]:  # arg 0 should be program
             if argname not in type_hints:
                 raise ValueError(f"No type hint provided for {argname} on subroutine {name}.")
@@ -88,12 +83,19 @@ def subroutine(
                 raise ValueError(
                     f"Type hint for {argname} on subroutine {name} is not an oqpy variable type."
                 )
-
-        inner_prog = oqpy.Program()
         for input_val in inputs.values():
             inner_prog._mark_var_declared(input_val)
-        output = func(inner_prog, **inputs)
-        body = inner_prog._state.body
+
+        inner_prog = oqpy.Program()
+        stmt = ast.SubroutineDefinition(
+            identifier,
+            arguments=arguments,
+            return_type=return_type,
+            body=body,
+        )
+        name = func.__name__
+        arguments = []  # used in the ast definition of the subroutine
+        inputs = {}  # used as inputs when calling the actual python function
         if isinstance(output, OQPyExpression):
             return_type = output.type
             body.append(ast.ReturnStatement(to_ast(inner_prog, output)))
@@ -103,13 +105,11 @@ def subroutine(
             raise ValueError(
                 "Output type of subroutine {name} was neither oqpy expression nor None."
             )
-        stmt = ast.SubroutineDefinition(
-            identifier,
-            arguments=arguments,
-            return_type=return_type,
-            body=body,
-        )
+        identifier = ast.Identifier(func.__name__)
+        body = inner_prog._state.body
         return OQFunctionCall(identifier, args, return_type, subroutine_decl=stmt)
+        type_hints = get_type_hints(func)
+        argnames = list(inspect.signature(func).parameters.keys())
 
     return wrapper
 
