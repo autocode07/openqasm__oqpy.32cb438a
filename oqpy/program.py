@@ -69,7 +69,6 @@ class ProgramState:
 
     def finalize_if_clause(self) -> None:
         if self.if_clause is not None:
-            if_clause, self.if_clause = self.if_clause, None
             self.add_statement(if_clause)
 
     def add_statement(self, stmt: ast.Statement) -> None:
