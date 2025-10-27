@@ -405,19 +405,19 @@ class Program:
         self.function_call("shift_scale", [frame, scale])
         return self
 
-    def gate(
-        self, qubits: AstConvertible | Iterable[AstConvertible], name: str, *args: Any
-    ) -> Program:
+    def gate(self, qubits: AstConvertible | Iterable[AstConvertible], name: str, *args: Any) -> Program:
         """Apply a gate to a qubit or set of qubits."""
-        if isinstance(qubits, quantum_types.Qubit):
+        if not isinstance(qubits, Iterable) or isinstance(qubits, str):
             qubits = [qubits]
-        assert isinstance(qubits, Iterable)
+    
+        ast_qubits = map_to_ast(self, qubits)
+        ast_args = map_to_ast(self, args) if args else []
+    
         self._add_statement(
             ast.QuantumGate(
-                [],
-                ast.Identifier(name),
-                map_to_ast(self, args),
-                map_to_ast(self, qubits),
+                name=ast.Identifier(name),
+                arguments=ast_args,
+                qubits=ast_qubits
             )
         )
         return self
