@@ -71,7 +71,8 @@ class OQPyExpression:
     def __neg__(self) -> OQPyUnaryExpression:
         return self._to_unary("-", self)
 
-    def __add__(self, other: AstConvertible) -> OQPyBinaryExpression:
+    def __add__(self, other: AstConvertible) ->OQPyBinaryExpression:
+        """TODO: Implement this function"""
         return self._to_binary("+", self, other)
 
     def __radd__(self, other: AstConvertible) -> OQPyBinaryExpression:
