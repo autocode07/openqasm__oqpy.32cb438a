@@ -141,10 +141,6 @@ class Program:
             if isinstance(v, WaveformVar):
                 yield v
 
-    def _push(self) -> None:
-        """Open a new context by pushing a new program state on the stack."""
-        self.stack.append(ProgramState())
-
     def _pop(self) -> ProgramState:
         """Close a context by removing the program state from the top stack, and return it."""
         state = self.stack.pop()
@@ -232,45 +228,6 @@ class Program:
         if openpulse_externs:
             openqasm_externs.append(ast.CalibrationStatement(body=openpulse_externs))
         return openqasm_externs
-
-    def to_ast(
-        self,
-        encal: bool = False,
-        include_externs: bool = True,
-        ignore_needs_declaration: bool = False,
-        encal_declarations: bool = False,
-    ) -> ast.Program:
-        """Convert to an AST program.
-
-        Args:
-            encal: If true, wrap all statements in a "Cal" block, ensuring
-                that all openpulse statements are contained within a Cal block.
-            include_externs: If true, for all used extern statements, include
-                an extern declaration at the top of the program.
-            ignore_needs_declaration: If true, the field `_needs_declaration` of
-                undeclared variables is ignored and their declaration will not
-                be added to the AST
-            encal_declarations: If true, when declaring undeclared variables,
-                if the variables have openpulse types, automatically wrap the
-                declarations in cal blocks.
-        """
-        if not ignore_needs_declaration and self.undeclared_vars:
-            self.autodeclare(encal=encal_declarations)
-
-        assert len(self.stack) == 1
-        self._state.finalize_if_clause()
-        statements = []
-        if include_externs:
-            statements += self._make_externs_statements(encal_declarations)
-        statements += list(self.subroutines.values()) + self._state.body
-        if encal:
-            statements = [ast.CalibrationStatement(statements)]
-        if encal_declarations:
-            statements = [ast.CalibrationGrammarDeclaration("openpulse")] + statements
-        prog = ast.Program(statements=statements, version=self.version)
-        if encal_declarations:
-            MergeCalStatementsPass().visit(prog)
-        return prog
 
     def to_qasm(
         self,
@@ -370,11 +327,6 @@ class Program:
         self.function_call("play", [frame, waveform])
         return self
 
-    def capture(self, frame: AstConvertible, kernel: AstConvertible) -> Program:
-        """Capture signal integrated against a kernel on a particular frame."""
-        self.function_call("capture", [frame, kernel])
-        return self
-
     def set_phase(self, frame: AstConvertible, phase: AstConvertible) -> Program:
         """Set the phase of a particular frame."""
         self.function_call("set_phase", [frame, phase])
@@ -457,16 +409,6 @@ class Program:
     def set(self, var: classical_types._ClassicalVar, value: AstConvertible) -> Program:
         """Set a variable value."""
         self._do_assignment(var, "=", value)
-        return self
-
-    def increment(self, var: classical_types._ClassicalVar, value: AstConvertible) -> Program:
-        """Increment a variable value."""
-        self._do_assignment(var, "+=", value)
-        return self
-
-    def decrement(self, var: classical_types._ClassicalVar, value: AstConvertible) -> Program:
-        """Decrement a variable value."""
-        self._do_assignment(var, "-=", value)
         return self
 
     def mod_equals(self, var: classical_types.IntVar, value: AstConvertible) -> Program:
