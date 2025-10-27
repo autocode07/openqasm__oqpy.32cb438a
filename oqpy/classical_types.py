@@ -188,7 +188,6 @@ class _ClassicalVar(Var, OQPyExpression):
 
 class BoolVar(_ClassicalVar):
     """An (unsized) oqpy variable with bool type."""
-
     type_cls = ast.BoolType
 
 
