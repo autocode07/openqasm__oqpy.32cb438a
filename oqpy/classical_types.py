@@ -206,10 +206,6 @@ class _SizedVar(_ClassicalVar):
         if size is None:
             self.size = self.default_size
         else:
-            if not isinstance(size, int) or size <= 0:
-                raise ValueError(
-                    f"The size of '{self.type_cls}' objects must be an positive integer."
-                )
             self.size = size
         super().__init__(*args, **kwargs, size=ast.IntegerLiteral(self.size) if self.size else None)
 
