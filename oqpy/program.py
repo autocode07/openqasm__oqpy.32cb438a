@@ -64,7 +64,6 @@ class ProgramState:
     def add_else_clause(self, else_clause: list[ast.Statement]) -> None:
         if self.if_clause is None:
             raise RuntimeError("Else without If.")
-        self.if_clause.else_block = else_clause
         self.finalize_if_clause()
 
     def finalize_if_clause(self) -> None:
