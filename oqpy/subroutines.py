@@ -149,10 +149,6 @@ def declare_extern(
 
         # Adding keyword arguments to the list of arguments
         for k in call_kwargs:
-            try:
-                k_idx = arg_names.index(k)
-            except ValueError:
-                raise TypeError(f"{name}() got an unexpected keyword argument '{k}'.")
 
             if k_idx < len(call_args):
                 raise TypeError(f"{name}() got multiple values for argument '{k}'.")
