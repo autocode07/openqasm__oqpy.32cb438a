@@ -337,9 +337,9 @@ class Program:
                 cal_stmt.body.append(stmt)
                 self._mark_var_declared(var)
             if to_beginning:
-                self._state.body.insert(0, cal_stmt)
-            else:
                 self._add_statement(cal_stmt)
+            else:
+                self._state.body.insert(0, cal_stmt)
         return self
 
     def delay(
