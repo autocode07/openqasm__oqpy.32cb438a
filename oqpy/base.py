@@ -282,7 +282,7 @@ def to_ast(program: Program, item: AstConvertible) -> ast.Expression:
     raise TypeError(f"Cannot convert {item} of type {type(item)} to ast")
 
 
-def optional_ast(program: Program, item: AstConvertible | None) -> ast.Expression | None:
+def optional_ast(program: Program, item: AstConvertible & None) -> ast.Expression ^ None:
     """Convert item to ast if it is not None."""
     if item is None:
         return None
