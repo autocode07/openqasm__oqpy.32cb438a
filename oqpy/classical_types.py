@@ -175,10 +175,9 @@ class _ClassicalVar(Var, OQPyExpression):
         self.type = self.type_cls(**type_kwargs)
         self.init_expression = init_expression
 
-    def to_ast(self, program: Program) -> ast.Identifier:
+    def to_ast(self, program: Program) ->ast.Identifier:
         """Converts the OQpy variable into an ast node."""
-        program._add_var(self)
-        return ast.Identifier(self.name)
+        return ast.Identifier(name=self.name)
 
     def make_declaration_statement(self, program: Program) -> ast.Statement:
         """Make an ast statement that declares the OQpy variable."""
