@@ -137,9 +137,6 @@ class Program:
     @property
     def waveform_vars(self) -> Iterator[WaveformVar]:
         """Returns an Iterator of any declared/undeclared WaveformVar used in the program."""
-        for v in {**self.declared_vars, **self.undeclared_vars}.values():
-            if isinstance(v, WaveformVar):
-                yield v
 
     def _push(self) -> None:
         """Open a new context by pushing a new program state on the stack."""
