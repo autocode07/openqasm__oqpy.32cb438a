@@ -210,28 +210,13 @@ class Program:
         """
         self.defcals[(tuple(qubit_names), name, tuple(arguments))] = stmt
 
-    def _make_externs_statements(self, auto_encal: bool = False) -> list[ast.ExternDeclaration]:
+    def _make_externs_statements(self, auto_encal: bool=False) ->list[ast.
+        ExternDeclaration]:
         """Return a list of extern statements for inclusion at beginning of program.
 
         if auto_encal is True, any externs using openpulse types will be wrapped in a Cal block.
         """
-        if not auto_encal:
-            return list(self.externs.values())
-        openqasm_externs, openpulse_externs = [], []
-        openpulse_types = ast.PortType, ast.FrameType, ast.WaveformType
-        for extern_statement in self.externs.values():
-            for arg in extern_statement.arguments:
-                if isinstance(arg.type, openpulse_types):
-                    openpulse_externs.append(extern_statement)
-                    break
-            else:
-                if isinstance(extern_statement.return_type.type, openpulse_types):
-                    openpulse_externs.append(extern_statement)
-                else:
-                    openqasm_externs.append(extern_statement)
-        if openpulse_externs:
-            openqasm_externs.append(ast.CalibrationStatement(body=openpulse_externs))
-        return openqasm_externs
+        return list(self.externs.values())
 
     def to_ast(
         self,
