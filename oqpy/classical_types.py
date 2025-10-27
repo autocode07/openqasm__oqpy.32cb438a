@@ -202,16 +202,12 @@ class _SizedVar(_ClassicalVar):
         # Allows IntVar[64]() notation
         return functools.partial(cls, size=item)
 
-    def __init__(self, *args: Any, size: int | None = None, **kwargs: Any):
-        if size is None:
-            self.size = self.default_size
-        else:
-            if not isinstance(size, int) or size <= 0:
-                raise ValueError(
-                    f"The size of '{self.type_cls}' objects must be an positive integer."
-                )
-            self.size = size
-        super().__init__(*args, **kwargs, size=ast.IntegerLiteral(self.size) if self.size else None)
+    def __init__(self, *args: Any, size: (int | None)=None, **kwargs: Any):
+        """TODO: Implement this function"""
+        self.size = size if size is not None else self.default_size
+        if self.size is not None:
+            kwargs['size'] = ast.IntegerLiteral(self.size)
+        super().__init__(*args, **kwargs)
 
 
 _SizedVarT = TypeVar("_SizedVarT", bound=_SizedVar)
